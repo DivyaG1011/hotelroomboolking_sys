@@ -1,0 +1,248 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Book a Room - Hotel Booking</title>
+    <link rel="stylesheet" href="style.css">
+    
+
+    <style>
+        body {
+            font-family: Arial, sans-serif;
+            background: #f4f4f4;
+            margin: 0;
+            padding: 0;
+        }
+
+        .container {
+            max-width: 650px;
+            background: #fff;
+            margin: 30px auto;
+            border-radius: 10px;
+            padding: 30px;
+            box-shadow: 0 0 10px rgba(0,0,0,0.1);
+        }
+
+        h2, h3 {
+            text-align: center;
+            color: #333;
+        }
+
+        label {
+            display: block;
+            margin-top: 15px;
+            color: #555;
+        }
+
+        input, select, button {
+            width: 100%;
+            padding: 10px;
+            margin-top: 8px;
+            border-radius: 5px;
+            border: 1px solid #ccc;
+        }
+
+        button {
+            background: #007bff;
+            color: white;
+            border: none;
+            cursor: pointer;
+        }
+
+        button:hover {
+            background: #0056b3;
+        }
+
+        .payment-section {
+            background: #f8f9fa;
+            border: 1px solid #ddd;
+            padding: 15px;
+            margin-top: 20px;
+            border-radius: 5px;
+        }
+
+        .payment-option {
+            margin-top: 10px;
+        }
+
+        .payment-fields {
+            display: none;
+            margin-top: 15px;
+        }
+
+        .price-box {
+            background: #e8f0ff;
+            padding: 15px;
+            border-radius: 5px;
+            margin-top: 20px;
+            font-size: 17px;
+            font-weight: bold;
+        }
+    </style>
+</head>
+
+<body>
+
+    <div class="container">
+        <h2>Book Your Room</h2>
+
+        <form id="bookingForm">
+            <label for="name">Full Name:</label>
+            <input type="text" id="name" required>
+
+            <label for="email">Email Address:</label>
+            <input type="email" id="email" required>
+
+            <label for="roomType">Select Room Type:</label>
+            <select id="roomType" required>
+                <option value="">-- Select --</option>
+                <option value="Deluxe">Deluxe - ₹2500/night</option>
+                <option value="Suite">Suite - ₹4000/night</option>
+                <option value="Executive">Executive - ₹5500/night</option>
+            </select>
+
+            <label for="nights">Number of Nights:</label>
+            <input type="number" id="nights" min="1" required>
+
+            <!-- Live Price Box -->
+            <div class="price-box" id="priceBox" style="display:none;">
+                <p id="priceDetails"></p>
+            </div>
+
+            <div class="payment-section">
+                <h3>Payment Options</h3>
+
+                <div class="payment-option">
+                    <input type="radio" name="paymentMethod" value="UPI" required> UPI
+                </div>
+                <div class="payment-option">
+                    <input type="radio" name="paymentMethod" value="Credit Card"> Credit Card
+                </div>
+                <div class="payment-option">
+                    <input type="radio" name="paymentMethod" value="Paytm"> Paytm
+                </div>
+
+                <div class="payment-fields" id="upiFields">
+                    <label>UPI ID:</label>
+                    <input type="text" id="upiId">
+                </div>
+
+                <div class="payment-fields" id="cardFields">
+                    <label>Cardholder Name:</label>
+                    <input type="text" id="cardName">
+                    <label>Card Number:</label>
+                    <input type="text" id="cardNumber" maxlength="16">
+                    <label>Expiry Date:</label>
+                    <input type="month" id="expiry">
+                    <label>CVV:</label>
+                    <input type="password" id="cvv" maxlength="3">
+                </div>
+
+                <div class="payment-fields" id="paytmFields">
+                    <label>Paytm Number:</label>
+                    <input type="text" id="paytmNumber" maxlength="10">
+                </div>
+            </div>
+
+            <button type="submit">Book & Pay</button>
+        </form>
+
+    </div>
+
+    <script>
+        /* ------------ PRICE CALCULATION WITH DISCOUNT ------------ */
+        const priceBox = document.getElementById("priceBox");
+        const priceDetails = document.getElementById("priceDetails");
+
+        const prices = {
+            "Deluxe": 2500,
+            "Suite": 4000,
+            "Executive": 5500
+        };
+
+        function updatePrice() {
+            const room = document.getElementById("roomType").value;
+            const nights = document.getElementById("nights").value;
+
+            if (!room || nights <= 0) {
+                priceBox.style.display = "none";
+                return;
+            }
+
+            let baseAmount = prices[room] * nights;
+            let discount = 0;
+
+            if (baseAmount > 10000) {
+                discount = baseAmount * 0.20;
+            } else if (baseAmount > 5000) {
+                discount = baseAmount * 0.10;
+            }
+
+            let finalAmount = baseAmount - discount;
+
+            priceDetails.innerHTML = `
+                Base Amount: ₹${baseAmount}<br>
+                Discount Applied: ₹${discount}<br>
+                <span style="color:green;">Final Payable Amount: ₹${finalAmount}</span>
+            `;
+
+            priceBox.style.display = "block";
+        }
+
+        document.getElementById("roomType").addEventListener("change", updatePrice);
+        document.getElementById("nights").addEventListener("input", updatePrice);
+
+        /* ------------ PAYMENT UI ------------ */
+        const radios = document.querySelectorAll('input[name="paymentMethod"]');
+        radios.forEach(r => {
+            r.addEventListener("change", () => {
+                document.getElementById("upiFields").style.display = "none";
+                document.getElementById("cardFields").style.display = "none";
+                document.getElementById("paytmFields").style.display = "none";
+
+                if (r.value === "UPI") document.getElementById("upiFields").style.display = "block";
+                if (r.value === "Credit Card") document.getElementById("cardFields").style.display = "block";
+                if (r.value === "Paytm") document.getElementById("paytmFields").style.display = "block";
+            });
+        });
+
+        /* ------------ FINAL BOOKING SUBMISSION ------------ */
+        document.getElementById("bookingForm").addEventListener("submit", function(e) {
+            e.preventDefault();
+
+            const name = document.getElementById("name").value;
+            const email = document.getElementById("email").value;
+            const roomType = document.getElementById("roomType").value;
+            const nights = parseInt(document.getElementById("nights").value);
+            const method = document.querySelector('input[name="paymentMethod"]:checked').value;
+
+            let base = prices[roomType] * nights;
+            let discount = 0;
+
+            if (base > 10000) discount = base * 0.20;
+            else if (base > 5000) discount = base * 0.10;
+
+            let finalAmount = base - discount;
+
+            const bookingData = {
+                id: Date.now(),
+                name: name,
+                email: email,
+                roomType: roomType,
+                nights: nights,
+                baseAmount: base,
+                discount: discount,
+                finalAmount: finalAmount,
+                paymentMethod: method,
+                status: "Paid"
+            };
+
+            localStorage.setItem("latestBooking", JSON.stringify(bookingData));
+
+            window.location.href = "receipt.html";
+        });
+    </script>
+
+</body>
+</html>

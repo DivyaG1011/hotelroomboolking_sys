@@ -1,0 +1,201 @@
+/* General Reset */
+* {
+    box-sizing: border-box;
+    margin: 0;
+    padding: 0;
+    font-family: 'Segoe UI', sans-serif;
+}
+
+/* Body */
+body {
+    background-color: #f2f2f2;
+    color: #333;
+    line-height: 1.6;
+}
+
+/* Header */
+header {
+    background: #003366;
+    color: #fff;
+    text-align: center;
+    padding: 15px 60px;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    flex-wrap: wrap;
+    
+    
+}
+
+/* Navigation Bar */
+nav ul  {
+    list-style: none;
+    display: flex;
+    justify-content: center;
+    background: #0059b3;
+    align-items: center;
+    margin: 0;
+    padding: 0;
+    border-radius: 5px;
+    
+}
+
+nav ul li {
+    margin: 25px;
+}
+
+nav ul li a {
+    color: white;
+    text-decoration: none;
+    padding:10px;
+    transition: color 0.3s, background 0.3s;
+    padding: 8px 12px;
+    border-radius: 4px;
+
+
+
+
+
+}
+
+nav ul li a:hover,
+.active {
+    background: #00264d;
+    border-radius: 5px;
+}
+
+/* Hero Section */
+.hero {
+    text-align: center;
+    padding: 100px 20px;
+    background: url('hotel.png') no-repeat center center/cover;
+    color: white;
+}
+
+/* Button */
+.btn {
+    display: inline-block;
+    background: #ff6600;
+    color: white;
+    padding: 10px 20px;
+    border: none;
+    border-radius: 5px;
+    text-decoration: none;
+    margin-top: 15px;
+    transition: 0.3s;
+}
+
+.btn:hover {
+    background: #cc5200;
+}
+
+/* Features Section */
+.features {
+    display: flex;
+    justify-content: space-around;
+    padding: 40px;
+    background: white;
+}
+
+.feature {
+    width: 30%;
+    text-align: center;
+}
+
+/* Form Container */
+.form-container {
+    background: white;
+    max-width: 500px;
+    margin: 50px auto;
+    padding: 30px;
+    border-radius: 10px;
+    box-shadow: 0 0 10px rgba(0, 0, 0, 0.1);
+}
+
+label {
+    display: block;
+    margin-top: 15px;
+}
+
+input,
+select {
+    width: 100%;
+    padding: 10px;
+    margin-top: 5px;
+    border: 1px solid #ccc;
+    border-radius: 5px;
+}
+
+/* Footer */
+footer {
+    background: #003366;
+    color: white;
+    text-align: center;
+    padding: 10px 0;
+    margin-top: 40px;
+}
+
+
+
+/* Confirmation */
+.confirmation {
+    text-align: center;
+    padding: 50px;
+    background: white;
+    margin: 40px auto;
+    max-width: 600px;
+    border-radius: 10px;
+}
+
+
+/* 🌐 Responsive Design */
+@media (max-width: 768px) {
+    header  {
+        font-size: 1.4rem;
+        width: 100%;
+        margin-top: 10px;
+
+
+    }
+
+    nav ul {
+        flex-direction: column;
+        width: 100%;
+        margin-top: 10px;
+        
+    }
+
+
+    nav ul li {
+        margin: 8px 0;
+    }
+
+    nav ul li a {
+        display: block;
+        width: 100%;
+        text-align: left;
+        padding: 10px;
+    }
+
+    nav ul li a.btn-nav {
+        text-align: center;
+    }
+
+
+
+    .hero {
+        padding: 60px 15px;
+    }
+
+    .hero h2 {
+        font-size: 1.5rem;
+    }
+
+    .form-container {
+        width: 90%;
+        padding: 20px;
+    }
+
+
+    
+}

@@ -1,0 +1,175 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Booking Receipt</title>
+
+    <!-- jsPDF -->
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script>
+
+    <style>
+        body {
+            font-family: Arial, sans-serif;
+            background: #f4f4f4;
+            margin: 0;
+            padding: 20px;
+        }
+
+        .container {
+            max-width: 600px;
+            background: #ffffff;
+            margin: 20px auto;
+            padding: 25px;
+            border-radius: 10px;
+            box-shadow: 0 0 10px rgba(0,0,0,0.15);
+        }
+
+        h2 {
+            text-align: center;
+            margin-bottom: 20px;
+            color: #222;
+        }
+
+        .details p {
+            font-size: 16px;
+            margin: 6px 0;
+        }
+
+        .logo {
+            text-align: center;
+            margin-bottom: 10px;
+        }
+
+        .logo img {
+            width: 140px;
+        }
+
+        .amount-box {
+            background: #e8f4ff;
+            padding: 15px;
+            border-radius: 8px;
+            margin-top: 15px;
+            font-size: 17px;
+            font-weight: bold;
+        }
+
+        .save-text {
+            color: green;
+            font-size: 18px;
+            margin-top: 8px;
+            font-weight: bold;
+        }
+
+        button {
+            width: 100%;
+            padding: 12px;
+            background: #007bff;
+            border: none;
+            color: white;
+            font-size: 16px;
+            border-radius: 5px;
+            margin-top: 20px;
+            cursor: pointer;
+        }
+
+        button:hover {
+            background: #0056b3;
+        }
+
+        .no-data {
+            text-align: center;
+            color: red;
+            font-size: 18px;
+        }
+    </style>
+</head>
+
+<body>
+
+    <div class="container">
+
+        <!-- Logo Section -->
+        <div class="logo">
+            <img src="receipt-logo.png" alt="Hotel Paradise Logo">
+        </div>
+
+        <h2>Booking Receipt</h2>
+
+        <div class="details" id="receiptDetails"></div>
+
+        <button id="downloadBtn">Download Invoice (PDF)</button>
+    </div>
+
+    <script>
+        const booking = JSON.parse(localStorage.getItem("latestBooking"));
+        const container = document.getElementById("receiptDetails");
+
+        if (!booking) {
+            container.innerHTML = '<p class="no-data">No booking found!</p>';
+        } else {
+            container.innerHTML = `
+                <p><strong>Name:</strong> ${booking.name}</p>
+                <p><strong>Email:</strong> ${booking.email}</p>
+                <p><strong>Room Type:</strong> ${booking.roomType}</p>
+                <p><strong>Nights:</strong> ${booking.nights}</p>
+                <p><strong>Payment Method:</strong> ${booking.paymentMethod}</p>
+
+                <div class="amount-box">
+                    Base Amount: ₹${booking.baseAmount}<br>
+                    Discount Applied: ₹${booking.discount}<br>
+                    <span style="color:green;">Final Amount: ₹${booking.finalAmount}</span>
+                </div>
+
+                <p class="save-text">You saved ₹${booking.discount} on this booking!</p>
+
+                <p><strong>Status:</strong> ${booking.status}</p>
+            `;
+        }
+
+        /* ------------ PDF DOWNLOAD (DISCOUNT INCLUDED) ------------ */
+        document.getElementById("downloadBtn").addEventListener("click", () => {
+            if (!booking) {
+                alert("No booking available to download.");
+                return;
+            }
+
+            const { jsPDF } = window.jspdf;
+            const doc = new jsPDF();
+
+            // Logo
+            const img = new Image();
+            img.src = "receipt-logo.png";
+
+            img.onload = function () {
+                doc.addImage(img, "PNG", 75, 5, 60, 25);
+
+                doc.setFontSize(18);
+                doc.text("Hotel Booking Invoice", 10, 45);
+
+                doc.setFontSize(12);
+                let y = 65;
+
+                doc.text("Name: " + booking.name, 10, y); y += 10;
+                doc.text("Email: " + booking.email, 10, y); y += 10;
+                doc.text("Room Type: " + booking.roomType, 10, y); y += 10;
+                doc.text("Nights: " + booking.nights, 10, y); y += 10;
+                doc.text("Payment Method: " + booking.paymentMethod, 10, y); y += 10;
+
+                doc.text("Base Amount: ₹" + booking.baseAmount, 10, y); y += 10;
+                doc.text("Discount: ₹" + booking.discount, 10, y); y += 10;
+                doc.text("Final Amount: ₹" + booking.finalAmount, 10, y); y += 15;
+
+                doc.text("You saved ₹" + booking.discount + " on this booking!", 10, y); y += 20;
+
+                doc.setFontSize(14);
+                doc.text("Thank you for choosing Hotel Paradise!", 10, y);
+
+                doc.save("Booking_Invoice.pdf");
+            };
+        });
+
+    </script>
+
+</body>
+</html>

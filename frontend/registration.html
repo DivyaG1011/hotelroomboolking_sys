@@ -1,0 +1,132 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>User Registration - Paradise Hotel</title>
+    <link rel="stylesheet" href="style.css">
+    <style>
+        /* Form Styling */
+        .form-container h2 {
+            text-align: center;
+            margin-bottom: 20px;
+            color: #003366;
+        }
+
+        input:focus {
+            outline: none;
+            border-color: #0059b3;
+            box-shadow: 0 0 5px rgba(0, 89, 179, 0.5);
+        }
+
+       /* Responsive */
+        @media (max-width: 768px) {
+        .form-container {
+            width: 90%;
+            padding: 20px;
+        }
+
+        input {
+            font-size: 1rem;
+        }
+    }
+
+
+    </style>
+</head>
+<body>
+
+    <!-- Header -->
+    <header>
+        <h1>Paradise Hotel Registration</h1>
+    </header>
+
+    <!-- Navigation -->
+    <nav>
+        <ul>
+            <li><a href="index.html">Home</a></li>
+            <li><a href="login.html">Login</a></li>
+            <li><a href="registration.html" class="active">Register</a></li>
+        </ul>
+    </nav>
+
+    <!-- Registration Form -->
+    <div class="form-container">
+        <h2>Create Your Account</h2>
+        <form id="registerForm">
+            <label for="name">Full Name</label>
+            <input type="text" id="name" placeholder="Enter your full name" required>
+
+            <label for="email">Email Address</label>
+            <input type="email" id="email" placeholder="Enter your email" required>
+
+            <label for="phone">Phone Number</label>
+            <input type="tel" id="phone" placeholder="Enter your phone number" required>
+
+            <label for="password">Password</label>
+            <input type="password" id="password" placeholder="Create a password" required>
+
+            <label for="confirmPassword">Confirm Password</label>
+            <input type="password" id="confirmPassword" placeholder="Confirm your password" required>
+
+            <button type="submit" class="btn">Register</button>
+        </form>
+
+        <p style="text-align:center; margin-top:15px;">
+            Already have an account? <a href="login.html">Login here</a>
+        </p>
+    </div>
+
+    <!-- Footer -->
+    <footer>
+        <p>&copy; 2025 Paradise Hotel | All Rights Reserved</p>
+    </footer>
+
+    <!-- JavaScript -->
+    <script>
+        document.getElementById("registerForm").addEventListener("submit", function(e) {
+            e.preventDefault();
+
+            const name = document.getElementById("name").value.trim();
+            const email = document.getElementById("email").value.trim();
+            const phone = document.getElementById("phone").value.trim();
+            const password = document.getElementById("password").value.trim();
+            const confirmPassword = document.getElementById("confirmPassword").value.trim();
+
+            // Basic validation
+            if (!name || !email || !phone || !password || !confirmPassword) {
+                alert("⚠ Please fill all fields.");
+                return;
+            }
+
+            // Password validation
+            if (password.length < 6) {
+                alert("⚠ Password must be at least 6 characters long.");
+                return;
+            }
+
+            if (password !== confirmPassword) {
+                alert("⚠ Passwords do not match!");
+                return;
+            }
+
+            // Store user data in localStorage
+            const users = JSON.parse(localStorage.getItem("users")) || [];
+            const userExists = users.some(u => u.email === email);
+
+            if (userExists) {
+                alert("⚠ Email already registered! Please login.");
+                return;
+            }
+
+            const newUser = { name, email, phone, password };
+            users.push(newUser);
+            localStorage.setItem("users", JSON.stringify(users));
+
+            alert("✅ Registration successful! Redirecting to Login page...");
+            window.location.href = "login.html";
+        });
+    </script>
+
+</body>
+</html>

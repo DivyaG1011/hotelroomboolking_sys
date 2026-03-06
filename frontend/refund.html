@@ -1,0 +1,170 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Refund Status – Hotel Paradise</title>
+
+    <style>
+        body {
+            font-family: Arial, sans-serif;
+            background: #f2f2f2;
+            margin: 0;
+            padding: 0;
+        }
+
+        .container {
+            max-width: 800px;
+            background: white;
+            margin: 30px auto;
+            padding: 25px;
+            border-radius: 10px;
+            box-shadow: 0px 0px 10px rgba(0,0,0,0.2);
+        }
+
+        h2 {
+            text-align: center;
+            margin-bottom: 20px;
+        }
+
+        table {
+            width: 100%;
+            border-collapse: collapse;
+            margin-top: 20px;
+        }
+
+        th, td {
+            padding: 12px;
+            border: 1px solid #ddd;
+            text-align: left;
+        }
+
+        th {
+            background: #007bff;
+            color: white;
+        }
+
+        .btn {
+            padding: 7px 15px;
+            border: none;
+            border-radius: 5px;
+            cursor: pointer;
+            color: white;
+        }
+
+        .refund-btn {
+            background: darkorange;
+        }
+
+        .refund-btn:hover {
+            background: orange;
+        }
+
+        .pending {
+            color: orange;
+            font-weight: bold;
+        }
+
+        .approved {
+            color: green;
+            font-weight: bold;
+        }
+
+        .rejected {
+            color: red;
+            font-weight: bold;
+        }
+
+        .back-btn {
+            background: #333;
+            padding: 10px 20px;
+            margin-top: 20px;
+            text-align: center;
+            border-radius: 5px;
+            text-decoration: none;
+            color: #fff;
+            display: block;
+            width: 180px;
+        }
+    </style>
+</head>
+<body>
+
+    <div class="container">
+        <h2>Refund Requests</h2>
+        <p style="text-align:center;">Cancelled bookings that are eligible for refund.</p>
+
+        <table>
+            <thead>
+                <tr>
+                    <th>Name</th>
+                    <th>Room</th>
+                    <th>Amount</th>
+                    <th>Status</th>
+                    <th>Refund</th>
+                </tr>
+            </thead>
+            <tbody id="refundList"></tbody>
+        </table>
+
+        <a href="booking.html" class="back-btn">⬅ Back to Booking</a>
+    </div>
+
+    <script>
+        function loadRefunds() {
+            let cancelled = JSON.parse(localStorage.getItem("cancelledBookings")) || [];
+            let table = document.getElementById("refundList");
+
+            table.innerHTML = "";
+
+            if (cancelled.length === 0) {
+                table.innerHTML = `<tr><td colspan="5" style="text-align:center;color:red;">No cancelled bookings.</td></tr>`;
+                return;
+            }
+
+            cancelled.forEach(b => {
+                let statusClass = 
+                    b.refundStatus === "Pending" ? "pending" : 
+                    b.refundStatus === "Approved" ? "approved" : 
+                    b.refundStatus === "Rejected" ? "rejected" : "";
+
+                table.innerHTML += `
+                    <tr>
+                        <td>${b.name}</td>
+                        <td>${b.roomType}</td>
+                        <td>₹${b.finalAmount}</td>
+                        <td class="${statusClass}">
+                            ${b.refundStatus || "Not Requested"}
+                        </td>
+                        <td>
+                            <button 
+                                class="btn refund-btn" 
+                                onclick="requestRefund(${b.id})"
+                                ${b.refundStatus ? "disabled" : ""}
+                            >
+                                Request Refund
+                            </button>
+                        </td>
+                    </tr>
+                `;
+            });
+        }
+
+        function requestRefund(id) {
+            let cancelled = JSON.parse(localStorage.getItem("cancelledBookings")) || [];
+
+            let booking = cancelled.find(b => b.id === id);
+            if (!booking) return;
+
+            booking.refundStatus = "Pending";
+
+            localStorage.setItem("cancelledBookings", JSON.stringify(cancelled));
+            loadRefunds();
+            alert("Refund request submitted successfully!");
+        }
+
+        loadRefunds();
+    </script>
+
+</body>
+</html>

@@ -1,0 +1,254 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Admin Dashboard</title>
+
+  <style>
+    /* ---------- General Styling ---------- */
+    body {
+      font-family: "Poppins", sans-serif;
+      margin: 0;
+      background-color: #f4f6f9;
+      color: #333;
+    }
+
+    header {
+      background-color: #007bff;
+      color: #fff;
+      text-align: center;
+      padding: 1rem;
+      box-shadow: 0 2px 8px rgba(0, 0, 0, 0.2);
+    }
+
+    header h1 {
+      margin: 0;
+      font-size: 1.8rem;
+    }
+
+    .container {
+      width: 90%;
+      margin: 2rem auto;
+      max-width: 1200px;
+    }
+
+    .section {
+      background: #fff;
+      padding: 1.5rem;
+      margin-bottom: 2rem;
+      border-radius: 10px;
+      box-shadow: 0 2px 8px rgba(0, 0, 0, 0.1);
+    }
+
+    h2 {
+      color: #007bff;
+      margin-top: 0;
+      border-bottom: 2px solid #007bff;
+      padding-bottom: 0.5rem;
+      font-size: 1.4rem;
+    }
+
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      margin-top: 1rem;
+    }
+
+    th, td {
+      padding: 12px;
+      border: 1px solid #ddd;
+      text-align: center;
+    }
+
+    th {
+      background-color: #007bff;
+      color: white;
+    }
+
+    tr:nth-child(even) {
+      background-color: #f9f9f9;
+    }
+
+    .no-data {
+      text-align: center;
+      padding: 1rem;
+      color: #999;
+      font-style: italic;
+    }
+
+    footer {
+      text-align: center;
+      padding: 1rem;
+      background-color: #007bff;
+      color: #fff;
+    }
+
+    /* ---------- Responsive Design ---------- */
+    @media (max-width: 768px) {
+      table,
+      thead,
+      tbody,
+      th,
+      td,
+      tr {
+        display: block;
+      }
+
+      th {
+        display: none;
+      }
+
+      td {
+        text-align: right;
+        position: relative;
+        padding-left: 50%;
+      }
+
+      td::before {
+        content: attr(data-label);
+        position: absolute;
+        left: 10px;
+        width: 45%;
+        text-align: left;
+        font-weight: bold;
+      }
+    }
+  </style>
+</head>
+
+<body>
+  <header>
+    <h1>Admin Dashboard</h1>
+  </header>
+
+  <div class="container">
+    <!-- All Bookings Section -->
+    <div class="section">
+      <h2>All Bookings</h2>
+      <table id="bookingsTable">
+        <thead>
+          <tr>
+            <th>Customer Name</th>
+            <th>Check-in</th>
+            <th>Check-out</th>
+            <th>Room Type</th>
+            <th>Amount</th>
+            <th>Status</th>
+          </tr>
+        </thead>
+        <tbody id="bookingsBody">
+          <tr><td colspan="6" class="no-data">No confirmed bookings available</td></tr>
+        </tbody>
+      </table>
+    </div>
+
+    <!-- Cancelled Bookings Section -->
+    <div class="section">
+      <h2>Cancelled Bookings</h2>
+      <table id="cancelledTable">
+        <thead>
+          <tr>
+            <th>Customer Name</th>
+            <th>Check-in</th>
+            <th>Check-out</th>
+            <th>Room Type</th>
+            <th>Amount</th>
+            <th>Status</th>
+          </tr>
+        </thead>
+        <tbody id="cancelledBody">
+          <tr><td colspan="6" class="no-data">No cancelled bookings available</td></tr>
+        </tbody>
+      </table>
+    </div>
+
+    <!-- Feedback Section -->
+    <div class="section">
+      <h2>Customer Feedback</h2>
+      <table id="feedbackTable">
+        <thead>
+          <tr>
+            <th>Customer Name</th>
+            <th>Email</th>
+            <th>Rating</th>
+            <th>Comments</th>
+            <th>Date</th>
+          </tr>
+        </thead>
+        <tbody id="feedbackBody">
+          <tr><td colspan="5" class="no-data">No feedback submitted yet</td></tr>
+        </tbody>
+      </table>
+    </div>
+  </div>
+
+  <footer>
+    <p>© 2025 Hotel Booking Admin Dashboard</p>
+  </footer>
+
+  <!-- ---------- JavaScript Section ---------- -->
+  <script>
+    document.addEventListener("DOMContentLoaded", function () {
+      // Retrieve stored data
+      const bookings = JSON.parse(localStorage.getItem("bookings")) || [];
+      const cancelled = JSON.parse(localStorage.getItem("cancelledBookings")) || [];
+      const feedbacks = JSON.parse(localStorage.getItem("feedbacks")) || [];
+
+      const bookingsBody = document.getElementById("bookingsBody");
+      const cancelledBody = document.getElementById("cancelledBody");
+      const feedbackBody = document.getElementById("feedbackBody");
+
+      // ---------- Display Confirmed Bookings ----------
+      if (bookings.length > 0) {
+        bookingsBody.innerHTML = "";
+        bookings.forEach(b => {
+          const row = `
+            <tr>
+              <td data-label="Customer Name">${b.name || "N/A"}</td>
+              <td data-label="Check-in">${b.checkin || "N/A"}</td>
+              <td data-label="Check-out">${b.checkout || "N/A"}</td>
+              <td data-label="Room Type">${b.roomType || "N/A"}</td>
+              <td data-label="Amount">₹${b.amount || "0"}</td>
+              <td data-label="Status">Confirmed</td>
+            </tr>`;
+          bookingsBody.innerHTML += row;
+        });
+      }
+
+      // ---------- Display Cancelled Bookings ----------
+      if (cancelled.length > 0) {
+        cancelledBody.innerHTML = "";
+        cancelled.forEach(c => {
+          const row = `
+            <tr>
+              <td data-label="Customer Name">${c.name || "N/A"}</td>
+              <td data-label="Check-in">${c.checkin || "N/A"}</td>
+              <td data-label="Check-out">${c.checkout || "N/A"}</td>
+              <td data-label="Room Type">${c.roomType || "N/A"}</td>
+              <td data-label="Amount">₹${c.amount || "0"}</td>
+              <td data-label="Status">Cancelled</td>
+            </tr>`;
+          cancelledBody.innerHTML += row;
+        });
+      }
+
+      // ---------- Display Feedback ----------
+      if (feedbacks.length > 0) {
+        feedbackBody.innerHTML = "";
+        feedbacks.slice().reverse().forEach(f => {
+          const row = `
+            <tr>
+              <td data-label="Customer Name">${f.name || "Anonymous"}</td>
+              <td data-label="Email">${f.email || "N/A"}</td>
+              <td data-label="Rating">⭐ ${f.rating || "0"}/5</td>
+              <td data-label="Comments">${f.comments || "No feedback provided"}</td>
+              <td data-label="Date">${f.date || "-"}</td>
+            </tr>`;
+          feedbackBody.innerHTML += row;
+        });
+      }
+    });
+  </script>
+</body>
+</html>

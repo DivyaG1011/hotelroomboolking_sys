@@ -1,0 +1,35 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Booking Confirmation</title>
+    <link rel="stylesheet" href="style.css">
+</head>
+<body>
+    <div class="form-container">
+    <h2>Booking Confirmation</h2>
+    <div id="confirmationDetails"></div>
+    <a href="index.html" class="btn">Return to Home</a>
+    </div>
+
+    <script>
+    const bookingData = JSON.parse(localStorage.getItem('bookingData'));
+    if (bookingData) {
+        document.getElementById('confirmationDetails').innerHTML = `
+        <p><strong>Name:</strong> ${bookingData.name}</p>
+        <p><strong>Email:</strong> ${bookingData.email}</p>
+        <p><strong>Room Type:</strong> ${bookingData.roomType}</p>
+        <p><strong>Check-In:</strong> ${bookingData.checkIn}</p>
+        <p><strong>Check-Out:</strong> ${bookingData.checkOut}</p>
+        <p><strong>Guests:</strong> ${bookingData.guests}</p>
+        <p class="success-msg">Your booking has been successfully confirmed!</p>
+    `;
+    } else {
+        document.getElementById('confirmationDetails').innerHTML = `
+        <p class="error-msg">No booking found. Please try again.</p>`;
+    }
+    </script>
+</body>
+</html>
++

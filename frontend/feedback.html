@@ -1,0 +1,185 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Hotel Feedback</title>
+    <link rel="stylesheet" href="style.css">
+    <style>
+        textarea {
+            width: 100%;
+            padding: 10px;
+            margin-top: 8px;
+            border: 1px solid #ccc;
+            border-radius: 5px;
+            resize: vertical;
+        }
+
+        .form-container h2 {
+            text-align: center;
+            color: #003366;
+        }
+
+        .form-container p {
+            text-align: center;
+            margin-bottom: 20px;
+            color: #555;
+        }
+
+        .feedback-list {
+            max-width: 800px;
+            margin: 30px auto;
+            background: #fff;
+            padding: 20px;
+            border-radius: 10px;
+            box-shadow: 0 2px 8px rgba(0, 0, 0, 0.1);
+        }
+
+        .feedback-item {
+            border-bottom: 1px solid #ddd;
+            padding: 15px 0;
+        }
+
+        .feedback-item:last-child {
+            border-bottom: none;
+        }
+
+        .feedback-item h3 {
+            color: #003366;
+            margin: 0 0 5px 0;
+        }
+
+        .feedback-item p {
+            margin: 3px 0;
+            color: #555;
+        }
+
+        .no-feedback {
+            text-align: center;
+            color: #888;
+            font-style: italic;
+        }
+    </style>
+</head>
+<body>
+
+    <!-- Header -->
+    <header>
+        <h1>Hotel Booking System</h1>
+    </header>
+
+    <!-- Navigation Bar -->
+    <nav>
+        <ul>
+            <li><a href="index.html">Home</a></li>
+            <li><a href="booking.html">Book Now</a></li>
+            <li><a href="feedback.html" class="active">Feedback</a></li>
+            <li><a href="admin.html">Admin</a></li>
+        </ul>
+    </nav>
+
+    <!-- Feedback Section -->
+    <div class="form-container">
+        <h2>Submit Your Feedback</h2>
+        <p>We value your experience! Please share your thoughts about your stay with us.</p>
+
+        <form id="feedbackForm">
+            <label for="name">Full Name:</label>
+            <input type="text" id="name" name="name" placeholder="Enter your full name" required>
+
+            <label for="email">Email:</label>
+            <input type="email" id="email" name="email" placeholder="Enter your email" required>
+
+            <label for="rating">Rating:</label>
+            <select id="rating" name="rating" required>
+                <option value="">Select rating</option>
+                <option value="5">⭐ 5 - Excellent</option>
+                <option value="4">⭐ 4 - Good</option>
+                <option value="3">⭐ 3 - Average</option>
+                <option value="2">⭐ 2 - Poor</option>
+                <option value="1">⭐ 1 - Terrible</option>
+            </select>
+
+            <label for="comments">Comments:</label>
+            <textarea id="comments" name="comments" placeholder="Write your feedback..." rows="5" required></textarea>
+
+            <button type="submit" class="btn">Submit Feedback</button>
+        </form>
+    </div>
+
+    <!-- Display Feedbacks -->
+    <div class="feedback-list">
+        <h2>Customer Feedback</h2>
+        <div id="feedbackContainer">
+            <p class="no-feedback">No feedback submitted yet.</p>
+        </div>
+    </div>
+
+    <!-- Footer -->
+    <footer>
+        <p>&copy; 2025 Hotel Booking System | All Rights Reserved</p>
+    </footer>
+
+    <!-- JavaScript -->
+    <script>
+        const feedbackForm = document.getElementById("feedbackForm");
+        const feedbackContainer = document.getElementById("feedbackContainer");
+
+        function renderFeedbacks() {
+            const allFeedbacks = JSON.parse(localStorage.getItem("feedbacks")) || [];
+            feedbackContainer.innerHTML = "";
+
+            if (allFeedbacks.length === 0) {
+                feedbackContainer.innerHTML = '<p class="no-feedback">No feedback submitted yet.</p>';
+                return;
+            }
+
+            allFeedbacks.slice().reverse().forEach(fb => {
+                const div = document.createElement("div");
+                div.classList.add("feedback-item");
+                div.innerHTML = `
+                    <h3>${fb.name} (${fb.email})</h3>
+                    <p>⭐ Rating: ${fb.rating}/5</p>
+                    <p>${fb.comments}</p>
+                    <p style="font-size: 0.9rem; color: #777;">Submitted on: ${fb.date}</p>
+                `;
+                feedbackContainer.appendChild(div);
+            });
+        }
+
+        feedbackForm.addEventListener("submit", function (event) {
+            event.preventDefault();
+
+            const name = document.getElementById("name").value.trim();
+            const email = document.getElementById("email").value.trim();
+            const rating = document.getElementById("rating").value;
+            const comments = document.getElementById("comments").value.trim();
+
+            if (!name || !email || !rating || !comments) {
+                alert("⚠️ Please fill in all fields before submitting.");
+                return;
+            }
+
+            const feedback = {
+                name,
+                email,
+                rating,
+                comments,
+                date: new Date().toLocaleString()
+            };
+
+            let allFeedbacks = JSON.parse(localStorage.getItem("feedbacks")) || [];
+            allFeedbacks.push(feedback);
+            localStorage.setItem("feedbacks", JSON.stringify(allFeedbacks));
+
+            alert("✅ Thank you for your valuable feedback!");
+            feedbackForm.reset();
+            renderFeedbacks();
+        });
+
+        // Load existing feedbacks on page load
+        document.addEventListener("DOMContentLoaded", renderFeedbacks);
+    </script>
+
+</body>
+</html>
